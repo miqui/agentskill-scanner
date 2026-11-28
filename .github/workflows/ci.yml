@@ -99,4 +99,8 @@ jobs:
           cd "$(mktemp -d)"
           npm init -y >/dev/null
           npm install "$RUNNER_TEMP"/pack/*.tgz
-          test "$(npx agentskill-scanner)" = "$(node -p "require('$GITHUB_WORKSPACE/package.json').version")"
+          test "$(npx agentskill-scanner --version)" = "$(node -p "require('$GITHUB_WORKSPACE/package.json').version")"
+          npx agentskill-scanner "$GITHUB_WORKSPACE/test/fixtures/safe"
+          rc=0
+          npx agentskill-scanner "$GITHUB_WORKSPACE/test/fixtures/malicious" || rc=$?
+          test "$rc" -eq 1
