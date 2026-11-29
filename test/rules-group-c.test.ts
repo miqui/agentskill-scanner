@@ -76,16 +76,17 @@ describe('util', () => {
     expect(scanSecrets('password = "Zx9$kQ"\n')).toEqual([]);
   });
   it('secret engine: vendor patterns, entropy, placeholders, private keys', () => {
+    const fake = ['Kj8sL2mQ', '9xZpT4vB', '7nC1dR6w'].join('');
     const t = [
       'k = AKIAIOSFODNN7EXAMPLE',
       '-----BEGIN RSA PRIVATE KEY-----',
-      'api_key: "Kj8sL2mQ9xZpT4vB7nC1dR6w"',
+      `api_key: "${fake}"`,
       'api_key: "your-api-key-goes-here-1234"',
       'password: "aaaaaaaaaaaaaaaaaaaaaaaa"',
     ].join('\n');
     const hits = scanSecrets(t);
     expect(hits.map((h) => h.line)).toEqual([1, 2, 3]);
-    expect(JSON.stringify(hits)).not.toContain('Kj8sL2mQ9xZpT4vB7nC1dR6w');
+    expect(JSON.stringify(hits)).not.toContain(fake);
   });
 });
 
