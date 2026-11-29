@@ -1,5 +1,6 @@
 import { closeSync, openSync, readSync } from 'node:fs';
 import path from 'node:path';
+import { redactSecrets } from '../core/redact.js';
 import type { Finding, Rule, Severity, Skill } from '../core/types.js';
 
 /** Max findings a single rule reports per file, to bound output on hostile input. */
@@ -35,7 +36,7 @@ export function mk(
   evidence?: string,
 ): Finding {
   const f: Finding = { ruleId, astId: ruleId.slice(0, 5), severity, message, file, line };
-  if (evidence !== undefined) f.evidence = evidence.slice(0, 120);
+  if (evidence !== undefined) f.evidence = redactSecrets(evidence).slice(0, 120);
   return f;
 }
 

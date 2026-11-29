@@ -38,6 +38,8 @@ export interface LineHit {
   line: number;
   text: string;
   match: RegExpExecArray;
+  /** True when the source line was longer than MAX_LINE and `text` is only a prefix. */
+  truncated: boolean;
 }
 
 /** Yield every line of `file` (truncated to MAX_LINE) matching `re`. `re` must not be global. */
@@ -46,11 +48,33 @@ export function lineHits(file: SkillFile, re: RegExp): LineHit[] {
   if (file.content === undefined) return out;
   const lines = file.content.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
-    const text = (lines[i] as string).slice(0, MAX_LINE);
+    const raw = lines[i] as string;
+    const text = raw.slice(0, MAX_LINE);
     const match = re.exec(text);
-    if (match) out.push({ file: file.path, line: i + 1, text, match });
+    if (match)
+      out.push({ file: file.path, line: i + 1, text, match, truncated: raw.length > MAX_LINE });
   }
   return out;
+}
+
+/** Like `lineHits(...)[0]` but stops scanning at the first matching line. */
+export function firstLineHit(file: SkillFile, re: RegExp): LineHit | undefined {
+  if (file.content === undefined) return undefined;
+  const c = file.content;
+  let start = 0;
+  let line = 1;
+  while (start <= c.length) {
+    let end = c.indexOf('\n', start);
+    if (end === -1) end = c.length;
+    let raw = c.slice(start, end);
+    if (raw.endsWith('\r')) raw = raw.slice(0, -1);
+    const text = raw.slice(0, MAX_LINE);
+    const match = re.exec(text);
+    if (match) return { file: file.path, line, text, match, truncated: raw.length > MAX_LINE };
+    start = end + 1;
+    line++;
+  }
+  return undefined;
 }
 
 /** Frontmatter as a plain object, or undefined. */

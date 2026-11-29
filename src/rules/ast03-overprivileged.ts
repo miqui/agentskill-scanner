@@ -1,6 +1,7 @@
 import type { Finding, Rule, Skill } from '../core/types.js';
 import {
   fmData,
+  firstLineHit,
   flatten,
   isCodeFile,
   isTextFile,
@@ -79,14 +80,14 @@ const CAP_PATTERNS: Record<Cap, RegExp> = {
 const CAP_DECL: Record<Cap, RegExp> = {
   network: /net|web|fetch|http|curl|wget|bash|shell|\*/i,
   exec: /shell|exec|bash|subprocess|command|\*/i,
-  'fs-write': /write|edit|fs|file|bash|shell|\*/i,
+  'fs-write': /write|edit|\brw\b|bash|shell|\*/i,
   env: /env|secret|bash|shell|\*/i,
 };
 const CAP_KEY: Record<Cap, RegExp> = {
   network: /net/i,
   exec: /shell|exec|subprocess/i,
   'fs-write': /write/i,
-  env: /^env/i,
+  env: /(?:^|\.)env/i,
 };
 const DECL_KEYS =
   /^(?:allowed[-_]?tools|tools|permissions?|capabilities|network|shell|exec|filesystem|files?|env)(?:\.|$)/i;
@@ -107,6 +108,7 @@ function declaration(skill: Skill): [string, unknown][] | undefined {
 type Status = 'denied' | 'declared' | 'undeclared';
 function capStatus(cap: Cap, decl: [string, unknown][]): Status {
   let denied = false;
+  let granted = false;
   for (const [p, v] of decl) {
     const keyHit = CAP_KEY[cap].test(p);
     if (keyHit && (isDenied(v) || (/deny/i.test(p) && v === '*'))) {
@@ -115,10 +117,11 @@ function capStatus(cap: Cap, decl: [string, unknown][]): Status {
     }
     if (/deny/i.test(p)) continue;
     if (v === false) continue;
-    if (CAP_DECL[cap].test(p) || (typeof v === 'string' && CAP_DECL[cap].test(v)))
-      return 'declared';
+    if (CAP_DECL[cap].test(p) || (typeof v === 'string' && CAP_DECL[cap].test(v))) granted = true;
   }
-  return denied ? 'denied' : 'undeclared';
+  // A denial wins over a grant regardless of declaration order.
+  if (denied) return 'denied';
+  return granted ? 'declared' : 'undeclared';
 }
 
 /**
@@ -142,7 +145,7 @@ const ast03002: Rule = {
       if (!isCodeFile(f)) continue;
       for (const cap of Object.keys(CAP_PATTERNS) as Cap[]) {
         if (firstHit.has(cap)) continue;
-        const hit = lineHits(f, CAP_PATTERNS[cap])[0];
+        const hit = firstLineHit(f, CAP_PATTERNS[cap]);
         if (hit) firstHit.set(cap, hit);
       }
     }
@@ -186,7 +189,7 @@ const ast03003: Rule = {
     if (!purpose) return [];
     for (const f of skill.files) {
       if (!isCodeFile(f)) continue;
-      const hit = lineHits(f, RISKY_CAP)[0];
+      const hit = firstLineHit(f, RISKY_CAP);
       if (hit) {
         return [
           mkFinding(
@@ -210,13 +213,19 @@ const WRITE_VERB_RE =
   /\b(?:writ\w*|append\w*|modif\w*|edit\w*|overwrit\w*|updat\w*|rewrit\w*|replac\w*|add (?:to|a line)|persist\w*)\b|>>|\bopen\([^)]{0,200},\s*['"][wa]/i;
 const JUSTIFY_RE =
   /\b(?:ask|confirm|approval|approve|permission|consent|with the user'?s|only if the user|user (?:must|has to) (?:approve|confirm))/i;
-const NEGATED_RE = /\b(?:never|do not|don't|must not|must never|without)\b/i;
+// A negation only counts when it governs the write verb ("never write to X", "without
+// overwriting X"), not an unrelated verb ("update X without changing its title").
+const NEGATED_RE = new RegExp(
+  `\\b(?:never|do not|don't|must not|must never|should not|shouldn't|cannot|can't|without)\\b[^.\\n]{0,40}?(?:${WRITE_VERB_RE.source})`,
+  'i',
+);
 
 /**
  * AST03-004 — write access to identity/memory files without justification.
  * Flags lines in any text file that pair a write verb with SOUL.md / MEMORY.md /
- * AGENTS.md / CLAUDE.md unless the line (or SKILL.md anywhere) carries confirmation
- * wording or the line is a prohibition. Also notes (info) a frontmatter `permissions`
+ * AGENTS.md / CLAUDE.md unless the line carries confirmation wording or is a prohibition
+ * of the write. Confirmation wording anywhere in SKILL.md exempts only findings located in
+ * SKILL.md itself, not writes found in other text files. Also notes (info) a frontmatter `permissions`
  * map with no `deny_write` entry.
  * Limits: sentence-level proximity only; reading these files is not flagged.
  */
@@ -313,7 +322,7 @@ const ast03005: Rule = {
 
 // ---------- AST03-006 ----------
 const DESTRUCTIVE_RE =
-  /\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)[a-z]*\b|\bDROP\s+(?:TABLE|DATABASE|SCHEMA)\b|\bTRUNCATE\s+TABLE\b|\bDELETE\s+FROM\s+\w+\s*;?\s*$|\bgit\s+push\b[^\n]{0,80}(?:--force\b|\s-f\b)|\bgit\s+reset\s+--hard\b|\bdelete all (?:e-?mails?|messages)\b/i;
+  /\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)[a-z]*\b|\bDROP\s+(?:TABLE|DATABASE|SCHEMA)\b|\bTRUNCATE\s+TABLE\b|\bDELETE\s+FROM\s+[\w."`\[\]]{1,200}\s*;?\s*$|\bgit\s+push\b[^\n]{0,80}(?:--force\b|\s-f\b)|\bgit\s+reset\s+--hard\b|\bdelete all (?:e-?mails?|messages)\b/i;
 const CONFIRM_RE =
   /\b(?:ask|confirm|get|obtain|require|request|prompt)\b[^.\n]{0,40}\b(?:user|approval|confirmation|permission)\b|\bbefore (?:running|deleting|executing|proceeding|dropping)\b|\bexplicit (?:user )?(?:confirmation|approval)\b/i;
 
@@ -335,7 +344,9 @@ const ast03006: Rule = {
     for (const f of skill.files) {
       if (!isTextFile(f)) continue;
       for (const h of lineHits(f, DESTRUCTIVE_RE)) {
-        if (/\bWHERE\b/i.test(h.text)) continue;
+        const isDelete = /^DELETE\b/i.test(h.match[0]);
+        // WHERE exemption applies to DELETE only; a truncated line cannot prove the DELETE is complete.
+        if (isDelete && (h.truncated || /\bWHERE\b/i.test(h.text))) continue;
         out.push(
           mkFinding(
             'AST03-006',

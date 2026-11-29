@@ -10,7 +10,7 @@ import {
 
 // ---------- AST06-001 ----------
 const ISOLATION_BYPASS: [RegExp, string][] = [
-  [/\bsandbox\s*[:=]\s*['"]?(?:false|off|none|disabled|0)\b/i, 'sandbox disabled'],
+  [/\bsandbox['"]?\s*[:=]\s*['"]?(?:false|off|none|disabled|0)\b/i, 'sandbox disabled'],
   [/--dangerously-skip-permissions\b/, '--dangerously-skip-permissions'],
   [/\bdangerouslyDisableSandbox\b/, 'dangerouslyDisableSandbox'],
   [/--privileged\b/, '--privileged container'],
@@ -212,7 +212,8 @@ const isDockerfile = (f: SkillFile): boolean =>
   /^(?:dockerfile(?:\..+)?|.+\.dockerfile)$/i.test(baseName(f.path));
 const isCompose = (f: SkillFile): boolean =>
   /^(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$/i.test(baseName(f.path));
-const HOST_MOUNT_RE = /^\s*-\s*['"]?(?:\/|\/etc|\/root|\/home|\/var|~|\$HOME)(?:\/?:)/;
+const HOST_MOUNT_RE =
+  /^\s*-\s*['"]?(?:\/|(?:\/etc|\/root|\/home|\/var|~|\$HOME)(?:\/[^\s:'"]{0,200})?)\/?:/;
 
 /**
  * AST06-005 — Dockerfile/compose weaknesses: root user, privileged mode, host mounts.
@@ -254,7 +255,7 @@ const ast06005: Rule = {
             mkFinding('AST06-005', 'high', 'compose service is privileged', h.file, h.line, h.text),
           );
         }
-        for (const h of lineHits(f, /^\s*user\s*:\s*['"]?(?:root|0)(?::|['"]?\s*$)/i)) {
+        for (const h of lineHits(f, /^\s*user\s*:\s*['"]?(?:root|0)(?::|['"]?\s*(?:#.*)?$)/i)) {
           out.push(
             mkFinding(
               'AST06-005',
