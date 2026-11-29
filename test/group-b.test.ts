@@ -63,6 +63,8 @@ describe.each([
         `${e.ruleId}/${e.severity}`,
       ).toBe(true);
     }
+    const { skills: safeSkills } = await loadSkills(fx(`${cat}/safe`));
+    expect(safeSkills.length, `${cat}/safe skills loaded`).toBeGreaterThan(0);
     const safe = await scanFixtureDir(rules, `${cat}/safe`);
     expect(safe).toEqual([]);
     expect(exp.safeCase.every((id) => !safe.some((f) => f.ruleId === id))).toBe(true);

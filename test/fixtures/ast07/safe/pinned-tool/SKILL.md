@@ -7,7 +7,7 @@ signature: "ed25519:placeholder"
 permissions:
   network:
     deny: "*"
-content_hash: "sha256:3f5cf2dc16d4bb75d392b5f10d8a499a5642d6d0733bc682be2cefd171411a9f"
+content_hash: "sha256:a54b75dd7beb9849caa7a78a7d615202dca57ae08ac4361129e2ecb20bb4a2d9"
 ---
 
 # Pinned tool

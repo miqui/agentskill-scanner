@@ -20,7 +20,8 @@ const LOCKFILES = new Set([
   'npm-shrinkwrap.json',
 ]);
 const PY_LOCKS = new Set(['poetry.lock', 'Pipfile.lock', 'uv.lock']);
-const UNPINNED_NPM = /^(?:\*|x|latest|next|)$|^[\^~><]|^\d+(?:\.\d+)?(?:\.x)?$|\|\||\s-\s/i;
+const UNPINNED_NPM =
+  /^(?:\*|x|latest|next|)$|^[\^~><]|^\d+(?:\.(?:\d+|[x*]))?(?:\.[x*])?$|\|\||\s-\s/i;
 
 function npmFindings(skill: Skill): Finding[] {
   const out: Finding[] = [];
@@ -90,10 +91,11 @@ function pipFindings(skill: Skill): Finding[] {
       const l = raw.slice(0, 500).trim();
       if (l === '' || l.startsWith('#') || (l.startsWith('-') && !/--hash/.test(l))) return;
       if (/--hash=/.test(l)) hashed = true;
-      if (/^[A-Za-z0-9_.[\]-]+\s*==\s*[\w.]+/.test(l)) {
+      // exact pin: the whole version token must be wildcard-free (`==2.*` is a range)
+      if (/^[A-Za-z0-9_.[\]-]+\s*==\s*[\w.+!-]+(?=\s|;|\\|$)/.test(l)) {
         pinned++;
       } else if (
-        /^[A-Za-z0-9_.[\]-]+\s*(?:$|[><~!]=?|[><])/.test(l) ||
+        /^[A-Za-z0-9_.[\]-]+\s*(?:$|==|[><~!]=?|[><])/.test(l) ||
         /^[A-Za-z0-9_.[\]-]+\s*;/.test(l)
       ) {
         out.push(mkFinding('AST07-001', 'low', 'unpinned Python requirement', f.path, i + 1, l));
@@ -135,7 +137,8 @@ function dockerFindings(skill: Skill): Finding[] {
       if (alias) stages.add(alias.toLowerCase());
       if (isStage || image === 'scratch' || image.includes('@sha256:') || image.startsWith('$'))
         continue;
-      const tag = image.includes(':') ? image.slice(image.lastIndexOf(':') + 1) : '';
+      const last = image.slice(image.lastIndexOf('/') + 1);
+      const tag = last.includes(':') ? last.slice(last.lastIndexOf(':') + 1) : '';
       if (tag === '' || tag === 'latest') {
         out.push(
           mkFinding(
@@ -248,7 +251,7 @@ const ast07002: Rule = {
 // ---------- AST07-003 ----------
 const MUTABLE_REF: [RegExp, string][] = [
   [
-    /\bgit\+?(?:https?|ssh)?:\/\/[^\s'"]{1,200}@(?:main|master|HEAD|develop|dev|trunk)\b/i,
+    /\bgit\+?(?:https?|ssh)?:\/\/[^\s'"]{1,200}[@#](?:main|master|HEAD|develop|dev|trunk)\b/i,
     'git dependency pinned to a branch',
   ],
   [
@@ -295,20 +298,21 @@ const UNIVERSAL_KEYS = ['permissions', 'risk_tier', 'content_hash', 'signature',
 /**
  * Canonical content hash used for recomputation (scanner-defined, since the Universal
  * format text we reviewed does not fix a canonicalization): SHA-256 over every text file
- * except SKILL.md, sorted by path, each as `<path>\n<content>\n`.
+ * except SKILL.md, sorted by relative path, hashing `JSON.stringify([[path, content], ...])` (unambiguous framing).
  */
 export function canonicalContentHash(skill: Skill): string {
   const h = createHash('sha256');
-  const files = skill.files
-    .filter((f) => f.path !== skill.skillMdPath && f.content !== undefined)
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const files = skill.files.filter((f) => f.path !== skill.skillMdPath && f.content !== undefined);
+  const pairs: [string, string][] = [];
   for (const f of files) {
     const rel =
       skill.relRoot !== '' && f.path.startsWith(`${skill.relRoot}/`)
         ? f.path.slice(skill.relRoot.length + 1)
         : f.path;
-    h.update(`${rel}\n${f.content as string}\n`);
+    pairs.push([rel, f.content as string]);
   }
+  pairs.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  h.update(JSON.stringify(pairs));
   return h.digest('hex');
 }
 
