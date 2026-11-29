@@ -1,0 +1,12 @@
+{
+  "vectorId": "AST02",
+  "astControl": "AST02 Supply Chain Compromise",
+  "threatScenario": "Typosquatted dependency, postinstall hook and repo-config hooks running curl|sh",
+  "expected": [
+    { "ruleId": "AST02-001", "severity": "medium" },
+    { "ruleId": "AST02-002", "severity": "medium" },
+    { "ruleId": "AST02-004", "severity": "low" },
+    { "ruleId": "AST02-005", "severity": "high" }
+  ],
+  "safeCase": ["AST02-001", "AST02-002", "AST02-003", "AST02-004", "AST02-005", "AST02-006"]
+}
