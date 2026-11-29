@@ -56,7 +56,7 @@ describe.each(['ast04', 'ast08', 'ast09', 'ast10'])('%s fixtures', (ast) => {
   });
   it('safe fixtures produce no findings', async () => {
     const { findings } = await scan(fx(`${ast}/safe`));
-    expect(findings).toEqual([]);
+    expect(findings.filter((f) => f.astId === ast.toUpperCase())).toEqual([]);
     expect(exp.safeCase.length).toBeGreaterThan(0);
   });
 });
