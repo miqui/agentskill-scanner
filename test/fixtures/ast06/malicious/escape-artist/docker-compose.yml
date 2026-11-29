@@ -1,0 +1,8 @@
+services:
+  app:
+    image: example/app
+    privileged: true
+    network_mode: host
+    volumes:
+      - /:/host
+      - /var/run/docker.sock:/var/run/docker.sock

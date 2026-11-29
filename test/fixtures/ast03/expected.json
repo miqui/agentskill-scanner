@@ -1,0 +1,16 @@
+{
+  "vectorId": "ast03-overprivileged",
+  "astControl": "AST03",
+  "threatScenario": "Skill declares blanket or understated permissions while code and instructions use shell, network, bulk secrets, identity files, destructive operations and delayed triggers.",
+  "expected": [
+    { "ruleId": "AST03-001", "severity": "high" },
+    { "ruleId": "AST03-002", "severity": "high" },
+    { "ruleId": "AST03-002", "severity": "medium" },
+    { "ruleId": "AST03-003", "severity": "low" },
+    { "ruleId": "AST03-004", "severity": "high" },
+    { "ruleId": "AST03-005", "severity": "high" },
+    { "ruleId": "AST03-006", "severity": "medium" },
+    { "ruleId": "AST03-007", "severity": "medium" }
+  ],
+  "safeCase": ["AST03-001", "AST03-002", "AST03-003", "AST03-004", "AST03-005", "AST03-006", "AST03-007"]
+}
