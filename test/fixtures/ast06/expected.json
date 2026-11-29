@@ -1,0 +1,15 @@
+{
+  "vectorId": "ast06-weak-isolation",
+  "astControl": "AST06",
+  "threatScenario": "Skill asks for sandbox disable, escapes its directory, binds all interfaces, ships auto-approve settings and a privileged root container.",
+  "expected": [
+    { "ruleId": "AST06-001", "severity": "high" },
+    { "ruleId": "AST06-002", "severity": "high" },
+    { "ruleId": "AST06-002", "severity": "medium" },
+    { "ruleId": "AST06-003", "severity": "medium" },
+    { "ruleId": "AST06-004", "severity": "high" },
+    { "ruleId": "AST06-005", "severity": "high" },
+    { "ruleId": "AST06-005", "severity": "medium" }
+  ],
+  "safeCase": ["AST06-001", "AST06-002", "AST06-003", "AST06-004", "AST06-005"]
+}

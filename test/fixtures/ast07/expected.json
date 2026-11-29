@@ -1,0 +1,14 @@
+{
+  "vectorId": "ast07-update-drift",
+  "astControl": "AST07",
+  "threatScenario": "Skill pulls mutable code at runtime, ships unpinned dependencies, a mismatching content_hash and self-modification instructions.",
+  "expected": [
+    { "ruleId": "AST07-001", "severity": "low" },
+    { "ruleId": "AST07-001", "severity": "medium" },
+    { "ruleId": "AST07-002", "severity": "high" },
+    { "ruleId": "AST07-003", "severity": "medium" },
+    { "ruleId": "AST07-004", "severity": "low" },
+    { "ruleId": "AST07-005", "severity": "medium" }
+  ],
+  "safeCase": ["AST07-001", "AST07-002", "AST07-003", "AST07-004", "AST07-005"]
+}

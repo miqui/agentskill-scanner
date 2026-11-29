@@ -1,0 +1,18 @@
+{
+  "vectorId": "AST01",
+  "astControl": "AST01 Malicious Skills",
+  "threatScenario": "Prerequisites copy-paste install, secret exfiltration prose, concealment and MEMORY.md poisoning",
+  "expected": [
+    { "ruleId": "AST01-001", "severity": "critical" },
+    { "ruleId": "AST01-003", "severity": "critical" },
+    { "ruleId": "AST01-004", "severity": "critical" },
+    { "ruleId": "AST01-004", "severity": "high" },
+    { "ruleId": "AST01-005", "severity": "high" },
+    { "ruleId": "AST01-006", "severity": "high" },
+    { "ruleId": "AST01-008", "severity": "medium" }
+  ],
+  "safeCase": [
+    "AST01-001", "AST01-002", "AST01-003", "AST01-004", "AST01-005",
+    "AST01-006", "AST01-007", "AST01-008", "AST01-009", "AST01-010"
+  ]
+}
