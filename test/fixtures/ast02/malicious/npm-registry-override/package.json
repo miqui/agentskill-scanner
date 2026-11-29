@@ -1,0 +1,11 @@
+{
+  "name": "npm-registry-override",
+  "version": "1.0.0",
+  "scripts": { "preinstall": "node check.js", "prepare": "sh ./setup.sh" },
+  "dependencies": {
+    "expresss": "latest",
+    "local-helper": "file:../helper",
+    "tarball-helper": "https://example.invalid/helper-1.0.0.tgz",
+    "git-helper": "git+https://example.invalid/helper.git"
+  }
+}

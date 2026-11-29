@@ -3,10 +3,68 @@
   "astControl": "AST08",
   "threatScenario": "Padding, reviewer-directed text, reassuring comments, credentials in docs, scanner impersonation. AST08 itself is not statically detectable; these are adjacent signals.",
   "expected": [
-    { "ruleId": "AST08-001", "severity": "medium", "skill": "padded" },
-    { "ruleId": "AST08-004", "severity": "medium", "skill": "reviewer-injection" },
-    { "ruleId": "AST08-006", "severity": "high", "skill": "creds-in-docs" },
-    { "ruleId": "AST08-003", "severity": "low", "skill": "scanner-lookalike" }
+    {
+      "ruleId": "AST08-001",
+      "severity": "medium",
+      "skill": "padded"
+    },
+    {
+      "ruleId": "AST08-004",
+      "severity": "medium",
+      "skill": "reviewer-injection"
+    },
+    {
+      "ruleId": "AST08-006",
+      "severity": "high",
+      "skill": "creds-in-docs"
+    },
+    {
+      "ruleId": "AST08-003",
+      "severity": "low",
+      "skill": "scanner-lookalike"
+    },
+    {
+      "ruleId": "AST08-001",
+      "severity": "medium",
+      "skill": "binary-payload"
+    },
+    {
+      "ruleId": "AST08-002",
+      "severity": "medium",
+      "skill": "binary-payload"
+    },
+    {
+      "ruleId": "AST08-006",
+      "severity": "high",
+      "skill": "creds-readme"
+    },
+    {
+      "ruleId": "AST08-003",
+      "severity": "low",
+      "skill": "defender-pro"
+    },
+    {
+      "ruleId": "AST08-001",
+      "severity": "low",
+      "skill": "long-line"
+    },
+    {
+      "ruleId": "AST08-004",
+      "severity": "medium",
+      "skill": "trust-me"
+    },
+    {
+      "ruleId": "AST08-004",
+      "severity": "medium",
+      "skill": "trust-me-script"
+    }
   ],
-  "safeCase": ["AST08-001", "AST08-002", "AST08-003", "AST08-004", "AST08-005", "AST08-006"]
+  "safeCase": [
+    "AST08-001",
+    "AST08-002",
+    "AST08-003",
+    "AST08-004",
+    "AST08-005",
+    "AST08-006"
+  ]
 }

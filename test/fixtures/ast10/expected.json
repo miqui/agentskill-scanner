@@ -3,12 +3,75 @@
   "astControl": "AST10",
   "threatScenario": "Security properties weakened or dropped when a skill is ported between manifest formats; Universal Skill Format violations.",
   "expected": [
-    { "ruleId": "AST10-001", "severity": "medium", "skill": "weakened" },
-    { "ruleId": "AST10-003", "severity": "info", "skill": "dropped-fields" },
-    { "ruleId": "AST10-004", "severity": "low", "skill": "platform-claims" },
-    { "ruleId": "AST10-006", "severity": "medium", "skill": "usf-bad" },
-    { "ruleId": "AST10-006", "severity": "low", "skill": "usf-bad" },
-    { "ruleId": "AST10-006", "severity": "info", "skill": "usf-bad" }
+    {
+      "ruleId": "AST10-001",
+      "severity": "medium",
+      "skill": "weakened"
+    },
+    {
+      "ruleId": "AST10-003",
+      "severity": "info",
+      "skill": "dropped-fields"
+    },
+    {
+      "ruleId": "AST10-004",
+      "severity": "low",
+      "skill": "platform-claims"
+    },
+    {
+      "ruleId": "AST10-006",
+      "severity": "medium",
+      "skill": "usf-bad"
+    },
+    {
+      "ruleId": "AST10-006",
+      "severity": "low",
+      "skill": "usf-bad"
+    },
+    {
+      "ruleId": "AST10-006",
+      "severity": "info",
+      "skill": "usf-bad"
+    },
+    {
+      "ruleId": "AST10-004",
+      "severity": "low",
+      "skill": "cursor-claims"
+    },
+    {
+      "ruleId": "AST10-001",
+      "severity": "medium",
+      "skill": "hook-claude-only"
+    },
+    {
+      "ruleId": "AST10-003",
+      "severity": "info",
+      "skill": "hook-claude-only"
+    },
+    {
+      "ruleId": "AST10-001",
+      "severity": "medium",
+      "skill": "permission-downgrade"
+    },
+    {
+      "ruleId": "AST10-003",
+      "severity": "info",
+      "skill": "permission-downgrade"
+    },
+    {
+      "ruleId": "AST10-006",
+      "severity": "medium",
+      "skill": "usf-wrong-hash"
+    },
+    {
+      "ruleId": "AST10-006",
+      "severity": "low",
+      "skill": "usf-wrong-hash"
+    }
   ],
-  "safeCase": ["AST10-001", "AST10-004", "AST10-006"]
+  "safeCase": [
+    "AST10-001",
+    "AST10-004",
+    "AST10-006"
+  ]
 }

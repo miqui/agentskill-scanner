@@ -1,0 +1,6 @@
+# Test fixture - inert: reserved .invalid hosts, nothing resolves.
+--extra-index-url https://pypi.example.invalid/simple
+reqeusts>=2.0
+nunpy
+git+https://example.invalid/acme/helper.git@main
+https://203.0.113.20/pkgs/helper-1.0.tar.gz

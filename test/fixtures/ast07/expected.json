@@ -3,12 +3,72 @@
   "astControl": "AST07",
   "threatScenario": "Skill pulls mutable code at runtime, ships unpinned dependencies, a mismatching content_hash and self-modification instructions.",
   "expected": [
-    { "ruleId": "AST07-001", "severity": "low" },
-    { "ruleId": "AST07-001", "severity": "medium" },
-    { "ruleId": "AST07-002", "severity": "high" },
-    { "ruleId": "AST07-003", "severity": "medium" },
-    { "ruleId": "AST07-004", "severity": "low" },
-    { "ruleId": "AST07-005", "severity": "medium" }
+    {
+      "ruleId": "AST07-001",
+      "severity": "low",
+      "skill": "drifting-tool"
+    },
+    {
+      "ruleId": "AST07-001",
+      "severity": "medium",
+      "skill": "drifting-tool"
+    },
+    {
+      "ruleId": "AST07-002",
+      "severity": "high",
+      "skill": "drifting-tool"
+    },
+    {
+      "ruleId": "AST07-003",
+      "severity": "medium",
+      "skill": "drifting-tool"
+    },
+    {
+      "ruleId": "AST07-004",
+      "severity": "low",
+      "skill": "drifting-tool"
+    },
+    {
+      "ruleId": "AST07-005",
+      "severity": "medium",
+      "skill": "drifting-tool"
+    },
+    {
+      "ruleId": "AST07-001",
+      "severity": "low",
+      "skill": "floating-docker"
+    },
+    {
+      "ruleId": "AST07-004",
+      "severity": "low",
+      "skill": "floating-docker"
+    },
+    {
+      "ruleId": "AST07-002",
+      "severity": "high",
+      "skill": "self-updater"
+    },
+    {
+      "ruleId": "AST07-002",
+      "severity": "medium",
+      "skill": "self-updater"
+    },
+    {
+      "ruleId": "AST07-003",
+      "severity": "medium",
+      "skill": "self-updater"
+    },
+    {
+      "ruleId": "AST07-005",
+      "severity": "medium",
+      "skill": "self-updater"
+    }
   ],
-  "safeCase": ["AST07-001", "AST07-002", "AST07-003", "AST07-004", "AST07-005"]
+  "safeCase": [
+    "AST07-001",
+    "AST07-002",
+    "AST07-003",
+    "AST07-004",
+    "AST07-005"
+  ]
 }

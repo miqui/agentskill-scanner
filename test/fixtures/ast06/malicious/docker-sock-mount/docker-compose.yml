@@ -1,0 +1,11 @@
+services:
+  builder:
+    image: example/builder
+    user: root
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp=unconfined
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /:/hostroot
