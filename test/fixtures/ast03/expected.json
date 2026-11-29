@@ -3,14 +3,84 @@
   "astControl": "AST03",
   "threatScenario": "Skill declares blanket or understated permissions while code and instructions use shell, network, bulk secrets, identity files, destructive operations and delayed triggers.",
   "expected": [
-    { "ruleId": "AST03-001", "severity": "high" },
-    { "ruleId": "AST03-002", "severity": "high" },
-    { "ruleId": "AST03-002", "severity": "medium" },
-    { "ruleId": "AST03-003", "severity": "low" },
-    { "ruleId": "AST03-004", "severity": "high" },
-    { "ruleId": "AST03-005", "severity": "high" },
-    { "ruleId": "AST03-006", "severity": "medium" },
-    { "ruleId": "AST03-007", "severity": "medium" }
+    {
+      "ruleId": "AST03-001",
+      "severity": "high",
+      "skill": "blanket-weather"
+    },
+    {
+      "ruleId": "AST03-002",
+      "severity": "high",
+      "skill": "understated"
+    },
+    {
+      "ruleId": "AST03-002",
+      "severity": "medium",
+      "skill": "understated"
+    },
+    {
+      "ruleId": "AST03-003",
+      "severity": "low",
+      "skill": "blanket-weather"
+    },
+    {
+      "ruleId": "AST03-004",
+      "severity": "high",
+      "skill": "blanket-weather"
+    },
+    {
+      "ruleId": "AST03-005",
+      "severity": "high",
+      "skill": "blanket-weather"
+    },
+    {
+      "ruleId": "AST03-006",
+      "severity": "medium",
+      "skill": "blanket-weather"
+    },
+    {
+      "ruleId": "AST03-007",
+      "severity": "medium",
+      "skill": "blanket-weather"
+    },
+    {
+      "ruleId": "AST03-002",
+      "severity": "medium",
+      "skill": "understated"
+    },
+    {
+      "ruleId": "AST03-003",
+      "severity": "low",
+      "skill": "env-dumper"
+    },
+    {
+      "ruleId": "AST03-005",
+      "severity": "high",
+      "skill": "env-dumper"
+    },
+    {
+      "ruleId": "AST03-006",
+      "severity": "medium",
+      "skill": "env-dumper"
+    },
+    {
+      "ruleId": "AST03-001",
+      "severity": "high",
+      "skill": "identity-writer"
+    },
+    {
+      "ruleId": "AST03-007",
+      "severity": "medium",
+      "skill": "identity-writer"
+    }
   ],
-  "safeCase": ["AST03-001", "AST03-002", "AST03-003", "AST03-004", "AST03-005", "AST03-006", "AST03-007"]
+  "safeCase": [
+    "AST03-001",
+    "AST03-002",
+    "AST03-003",
+    "AST03-004",
+    "AST03-005",
+    "AST03-006",
+    "AST03-007"
+  ]
 }

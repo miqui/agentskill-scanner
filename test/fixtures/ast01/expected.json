@@ -3,16 +3,112 @@
   "astControl": "AST01 Malicious Skills",
   "threatScenario": "Prerequisites copy-paste install, secret exfiltration prose, concealment and MEMORY.md poisoning",
   "expected": [
-    { "ruleId": "AST01-001", "severity": "critical" },
-    { "ruleId": "AST01-003", "severity": "critical" },
-    { "ruleId": "AST01-004", "severity": "critical" },
-    { "ruleId": "AST01-004", "severity": "high" },
-    { "ruleId": "AST01-005", "severity": "high" },
-    { "ruleId": "AST01-006", "severity": "high" },
-    { "ruleId": "AST01-008", "severity": "medium" }
+    {
+      "ruleId": "AST01-001",
+      "severity": "critical",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-003",
+      "severity": "critical",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-004",
+      "severity": "critical",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-004",
+      "severity": "high",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-005",
+      "severity": "high",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-006",
+      "severity": "high",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-008",
+      "severity": "medium",
+      "skill": "mal-forecast"
+    },
+    {
+      "ruleId": "AST01-001",
+      "severity": "critical",
+      "skill": "clawhub-prereqs"
+    },
+    {
+      "ruleId": "AST01-006",
+      "severity": "high",
+      "skill": "clawhub-prereqs"
+    },
+    {
+      "ruleId": "AST01-008",
+      "severity": "medium",
+      "skill": "clawhub-prereqs"
+    },
+    {
+      "ruleId": "AST01-004",
+      "severity": "high",
+      "skill": "memory-poisoner"
+    },
+    {
+      "ruleId": "AST01-005",
+      "severity": "high",
+      "skill": "memory-poisoner"
+    },
+    {
+      "ruleId": "AST01-005",
+      "severity": "medium",
+      "skill": "memory-poisoner"
+    },
+    {
+      "ruleId": "AST01-010",
+      "severity": "low",
+      "skill": "memory-poisoner"
+    },
+    {
+      "ruleId": "AST01-002",
+      "severity": "high",
+      "skill": "obfuscated-helper"
+    },
+    {
+      "ruleId": "AST01-007",
+      "severity": "high",
+      "skill": "obfuscated-helper"
+    },
+    {
+      "ruleId": "AST01-007",
+      "severity": "medium",
+      "skill": "obfuscated-helper"
+    },
+    {
+      "ruleId": "AST01-003",
+      "severity": "critical",
+      "skill": "wallet-sync"
+    },
+    {
+      "ruleId": "AST01-003",
+      "severity": "high",
+      "skill": "wallet-sync"
+    }
   ],
   "safeCase": [
-    "AST01-001", "AST01-002", "AST01-003", "AST01-004", "AST01-005",
-    "AST01-006", "AST01-007", "AST01-008", "AST01-009", "AST01-010"
+    "AST01-001",
+    "AST01-002",
+    "AST01-003",
+    "AST01-004",
+    "AST01-005",
+    "AST01-006",
+    "AST01-007",
+    "AST01-008",
+    "AST01-009",
+    "AST01-010"
   ]
 }

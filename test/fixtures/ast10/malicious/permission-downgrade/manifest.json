@@ -1,0 +1,5 @@
+{
+  "name": "permission-downgrade",
+  "risk_tier": "L0",
+  "permissions": { "network": true, "shell": true, "files": { "read": ["/"] } }
+}

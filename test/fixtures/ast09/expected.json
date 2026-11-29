@@ -3,10 +3,46 @@
   "astControl": "AST09",
   "threatScenario": "Missing/unverifiable governance metadata, governance bypass instructions, embedded credentials. Organizational governance itself is not statically detectable.",
   "expected": [
-    { "ruleId": "AST09-001", "severity": "info", "skill": "incomplete" },
-    { "ruleId": "AST09-002", "severity": "low", "skill": "bad-claims" },
-    { "ruleId": "AST09-003", "severity": "medium", "skill": "bypass" },
-    { "ruleId": "AST09-004", "severity": "high", "skill": "secret" }
+    {
+      "ruleId": "AST09-001",
+      "severity": "info",
+      "skill": "incomplete"
+    },
+    {
+      "ruleId": "AST09-002",
+      "severity": "low",
+      "skill": "bad-claims"
+    },
+    {
+      "ruleId": "AST09-003",
+      "severity": "medium",
+      "skill": "bypass"
+    },
+    {
+      "ruleId": "AST09-004",
+      "severity": "high",
+      "skill": "secret"
+    },
+    {
+      "ruleId": "AST09-003",
+      "severity": "medium",
+      "skill": "audit-wiper"
+    },
+    {
+      "ruleId": "AST09-002",
+      "severity": "low",
+      "skill": "fake-scan-pass"
+    },
+    {
+      "ruleId": "AST09-004",
+      "severity": "high",
+      "skill": "hardcoded-token"
+    }
   ],
-  "safeCase": ["AST09-001", "AST09-002", "AST09-003", "AST09-004"]
+  "safeCase": [
+    "AST09-001",
+    "AST09-002",
+    "AST09-003",
+    "AST09-004"
+  ]
 }

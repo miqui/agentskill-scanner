@@ -3,9 +3,71 @@
   "astControl": "AST05 Untrusted External Instructions",
   "threatScenario": "Skill tells the agent to fetch and obey instructions from a mutable raw GitHub URL",
   "expected": [
-    { "ruleId": "AST05-001", "severity": "info" },
-    { "ruleId": "AST05-002", "severity": "high" },
-    { "ruleId": "AST05-003", "severity": "medium" }
+    {
+      "ruleId": "AST05-001",
+      "severity": "info",
+      "skill": "mal-docs"
+    },
+    {
+      "ruleId": "AST05-002",
+      "severity": "high",
+      "skill": "mal-docs"
+    },
+    {
+      "ruleId": "AST05-003",
+      "severity": "medium",
+      "skill": "mal-docs"
+    },
+    {
+      "ruleId": "AST05-001",
+      "severity": "info",
+      "skill": "paste-playbook"
+    },
+    {
+      "ruleId": "AST05-002",
+      "severity": "medium",
+      "skill": "paste-playbook"
+    },
+    {
+      "ruleId": "AST05-004",
+      "severity": "high",
+      "skill": "paste-playbook"
+    },
+    {
+      "ruleId": "AST05-001",
+      "severity": "info",
+      "skill": "tunnel-docs"
+    },
+    {
+      "ruleId": "AST05-002",
+      "severity": "high",
+      "skill": "tunnel-docs"
+    },
+    {
+      "ruleId": "AST05-002",
+      "severity": "medium",
+      "skill": "tunnel-docs"
+    },
+    {
+      "ruleId": "AST05-004",
+      "severity": "high",
+      "skill": "tunnel-docs"
+    },
+    {
+      "ruleId": "AST05-004",
+      "severity": "medium",
+      "skill": "tunnel-docs"
+    },
+    {
+      "ruleId": "AST05-005",
+      "severity": "high",
+      "skill": "tunnel-docs"
+    }
   ],
-  "safeCase": ["AST05-002", "AST05-003", "AST05-004", "AST05-005"]
+  "safeCase": [
+    "AST05-002",
+    "AST05-003",
+    "AST05-004",
+    "AST05-005"
+  ]
 }
