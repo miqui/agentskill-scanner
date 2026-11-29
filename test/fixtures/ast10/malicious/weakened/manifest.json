@@ -1,0 +1,1 @@
+{ "name": "weakened", "risk_tier": "L0", "permissions": { "network": true, "shell": true } }

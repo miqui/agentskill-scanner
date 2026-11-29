@@ -1,0 +1,11 @@
+{
+  "name": "consistent",
+  "description": "Same security properties everywhere.",
+  "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAA",
+  "version": "1.0.0",
+  "risk_tier": "L1",
+  "permissions": { "network": { "deny": "*" }, "files": { "deny_write": ["SOUL.md", "MEMORY.md", "AGENTS.md"] } },
+  "allowed-tools": ["Read"],
+  "hooks": {}
+}

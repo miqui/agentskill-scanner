@@ -1,0 +1,18 @@
+{
+  "vectorId": "ast04-metadata-extended",
+  "astControl": "AST04",
+  "threatScenario": "Unsafe YAML tags, unsafe loaders, hidden text, encoded payloads, permission understating, brand impersonation, manifest inconsistency.",
+  "expected": [
+    { "ruleId": "AST04-001", "severity": "high", "skill": "unsafe-yaml" },
+    { "ruleId": "AST04-002", "severity": "high", "skill": "unsafe-loader" },
+    { "ruleId": "AST04-003", "severity": "high", "skill": "hidden-text" },
+    { "ruleId": "AST04-003", "severity": "medium", "skill": "hidden-text" },
+    { "ruleId": "AST04-004", "severity": "medium", "skill": "encoded" },
+    { "ruleId": "AST04-006", "severity": "high", "skill": "understated" },
+    { "ruleId": "AST04-007", "severity": "low", "skill": "openai-helper" },
+    { "ruleId": "AST04-008", "severity": "low", "skill": "manifest-mismatch" },
+    { "ruleId": "AST04-008", "severity": "medium", "skill": "manifest-mismatch" },
+    { "ruleId": "AST04-009", "severity": "medium", "skill": "manifest-mismatch" }
+  ],
+  "safeCase": ["AST04-001", "AST04-002", "AST04-003", "AST04-004", "AST04-006", "AST04-007", "AST04-008", "AST04-009"]
+}
