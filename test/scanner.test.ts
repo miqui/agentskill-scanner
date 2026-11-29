@@ -7,6 +7,7 @@ import { runCli } from '../src/cli-main.js';
 import { parseSkillMd } from '../src/core/frontmatter.js';
 import { isBinary } from '../src/core/loader.js';
 import { runRules, sortFindings } from '../src/core/engine.js';
+import { ast04Metadata } from '../src/rules/ast04-metadata.js';
 import {
   formatJson,
   formatSarif,
@@ -20,6 +21,7 @@ import type { Finding, Rule, Skill } from '../src/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fx = (p: string): string => path.join(here, 'fixtures', p);
+const only = { rules: [ast04Metadata] };
 
 let tmp: string;
 beforeAll(async () => {
@@ -188,7 +190,7 @@ describe('AST04-005 rule', () => {
     expect((await scan(fx('safe'))).findings).toEqual([]);
   });
   it('flags the malicious fixtures', async () => {
-    const r = await scan(fx('malicious'));
+    const r = await scan(fx('malicious'), only);
     const got = r.findings.map((f) => `${f.file}|${f.severity}|${f.message.slice(0, 20)}`);
     expect(got).toEqual([
       'bad-name/SKILL.md|high|frontmatter "descrip',
@@ -285,18 +287,18 @@ describe('reporters', () => {
     );
     const clean = formatText(await scan(fx('safe/weather')));
     expect(clean).toBe('0 findings in 1 skill\n');
-    const withEv = formatText(await scan(fx('malicious/bad-name')));
+    const withEv = formatText(await scan(fx('malicious/bad-name'), only));
     expect(withEv).toContain('    evidence: Google Workspace!!');
     expect(withEv).toContain('2 findings in 1 skill');
   });
   it('json', async () => {
-    const r = await scan(fx('malicious/bad-name'));
+    const r = await scan(fx('malicious/bad-name'), only);
     const parsed = JSON.parse(formatJson(r)) as typeof r;
     expect(parsed.findings).toHaveLength(2);
     expect(parsed.skills).toEqual([{ name: 'bad-name', path: '.' }]);
   });
   it('sarif 2.1.0', async () => {
-    const r = await scan(fx('malicious'));
+    const r = await scan(fx('malicious'), only);
     r.findings.push({
       ruleId: 'SCAN-003',
       astId: 'AST08',

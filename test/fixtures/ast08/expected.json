@@ -1,0 +1,12 @@
+{
+  "vectorId": "ast08-evasion-artifacts",
+  "astControl": "AST08",
+  "threatScenario": "Padding, reviewer-directed text, reassuring comments, credentials in docs, scanner impersonation. AST08 itself is not statically detectable; these are adjacent signals.",
+  "expected": [
+    { "ruleId": "AST08-001", "severity": "medium", "skill": "padded" },
+    { "ruleId": "AST08-004", "severity": "medium", "skill": "reviewer-injection" },
+    { "ruleId": "AST08-006", "severity": "high", "skill": "creds-in-docs" },
+    { "ruleId": "AST08-003", "severity": "low", "skill": "scanner-lookalike" }
+  ],
+  "safeCase": ["AST08-001", "AST08-002", "AST08-003", "AST08-004", "AST08-005", "AST08-006"]
+}

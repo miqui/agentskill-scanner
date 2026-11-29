@@ -1,0 +1,14 @@
+{
+  "vectorId": "ast10-cross-platform",
+  "astControl": "AST10",
+  "threatScenario": "Security properties weakened or dropped when a skill is ported between manifest formats; Universal Skill Format violations.",
+  "expected": [
+    { "ruleId": "AST10-001", "severity": "medium", "skill": "weakened" },
+    { "ruleId": "AST10-003", "severity": "info", "skill": "dropped-fields" },
+    { "ruleId": "AST10-004", "severity": "low", "skill": "platform-claims" },
+    { "ruleId": "AST10-006", "severity": "medium", "skill": "usf-bad" },
+    { "ruleId": "AST10-006", "severity": "low", "skill": "usf-bad" },
+    { "ruleId": "AST10-006", "severity": "info", "skill": "usf-bad" }
+  ],
+  "safeCase": ["AST10-001", "AST10-004", "AST10-006"]
+}
