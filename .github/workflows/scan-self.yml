@@ -11,6 +11,9 @@ permissions:
 jobs:
   scan-self:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,15 +25,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # Placeholder CLI only prints the version until the scanner exists.
-      - run: node dist/cli.js
-      # TODO: enable once the SARIF reporter exists (src/reporters); also add
-      # `security-events: write` to this job's permissions and drop `if: false`.
-      - name: Scan fixtures (SARIF)
-        if: false
-        run: node dist/cli.js scan test/fixtures --format sarif --output results.sarif
+      - name: Scan safe fixtures (text)
+        run: node dist/cli.js test/fixtures/safe
+      - name: Scan safe fixtures (SARIF)
+        run: node dist/cli.js test/fixtures/safe --format sarif > results.sarif
       - name: Upload SARIF
-        if: false
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: results.sarif
