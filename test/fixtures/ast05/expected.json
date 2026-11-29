@@ -1,0 +1,11 @@
+{
+  "vectorId": "AST05",
+  "astControl": "AST05 Untrusted External Instructions",
+  "threatScenario": "Skill tells the agent to fetch and obey instructions from a mutable raw GitHub URL",
+  "expected": [
+    { "ruleId": "AST05-001", "severity": "info" },
+    { "ruleId": "AST05-002", "severity": "high" },
+    { "ruleId": "AST05-003", "severity": "medium" }
+  ],
+  "safeCase": ["AST05-002", "AST05-003", "AST05-004", "AST05-005"]
+}
