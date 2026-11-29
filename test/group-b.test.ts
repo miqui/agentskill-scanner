@@ -438,3 +438,22 @@ describe('AST07 units', () => {
     expect(r.check(await mk('a7-5b', fm('', 'Normal text.')))).toEqual([]);
   });
 });
+
+describe('evidence redaction', () => {
+  const pw = ['hunter', '2', 'pass', 'word'].join('');
+  const tok = ['gh', 'p_', 'A1b2C3d4E5f6G7h8I9j0'].join('');
+  it('keeps secrets out of serialized findings', async () => {
+    const s = await mk('redact', '---\nname: redact\ndescription: x\n---\n# t\n', {
+      'run.sh': `psql postgres://admin:${pw}@db.example.com/app\nexport API_TOKEN=${tok}\n`,
+    });
+    const fs = runRules([s], allRules);
+    const json = JSON.stringify(fs);
+    expect(json).not.toContain(pw);
+    expect(json).not.toContain(tok);
+    const f = fs.find((x: Finding) => x.ruleId === 'AST03-005' && x.line === 1);
+    expect(f).toBeDefined();
+    expect(f?.file).toBe('run.sh');
+    expect(f?.message).toBe('embedded admin database credentials');
+    expect(f?.evidence).toContain('admin:***@');
+  });
+});

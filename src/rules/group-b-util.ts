@@ -1,3 +1,4 @@
+import { redactSecrets } from '../core/redact.js';
 import type { Finding, Severity, Skill, SkillFile } from '../core/types.js';
 
 /** Lines longer than this are truncated before regex matching (ReDoS guard). */
@@ -28,7 +29,7 @@ export const mkFinding = (
   evidence?: string,
 ): Finding => {
   const f: Finding = { ruleId, astId: ruleId.slice(0, 5), severity, message, file, line };
-  if (evidence !== undefined) f.evidence = clip(evidence);
+  if (evidence !== undefined) f.evidence = clip(redactSecrets(evidence));
   return f;
 };
 

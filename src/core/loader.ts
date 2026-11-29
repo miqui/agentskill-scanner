@@ -1,6 +1,7 @@
 import { lstat, open, readdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parseSkillMd } from './frontmatter.js';
+import { redactSecrets } from './redact.js';
 import { DEFAULT_LIMITS } from './types.js';
 import type { Finding, Limits, Skill, SkillFile } from './types.js';
 
@@ -19,7 +20,7 @@ function scanFinding(
   evidence?: string,
 ): Finding {
   const f: Finding = { ruleId, astId: 'AST08', severity, message, file, line: 1 };
-  if (evidence !== undefined) f.evidence = evidence;
+  if (evidence !== undefined) f.evidence = redactSecrets(evidence);
   return f;
 }
 

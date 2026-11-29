@@ -1,3 +1,4 @@
+import { redactSecrets } from '../core/redact.js';
 import { SEVERITIES } from '../core/types.js';
 import type { Finding, Rule, Severity, Skill } from '../core/types.js';
 
@@ -40,7 +41,7 @@ export function mkFinding(
   evidence?: string,
 ): Finding {
   const f: Finding = { ruleId, astId: ruleId.slice(0, 5), severity, message, file, line };
-  if (evidence !== undefined) f.evidence = clip(evidence);
+  if (evidence !== undefined) f.evidence = clip(redactSecrets(evidence));
   return f;
 }
 
