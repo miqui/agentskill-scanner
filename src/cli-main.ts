@@ -8,13 +8,20 @@ import { VERSION } from './version.js';
 
 export const USAGE = `Usage: agentskill-scanner <path> [options]
 
-  <path>              A skill directory (containing SKILL.md) or a directory of skills
+  <path>              A skill directory (containing SKILL.md), or a directory that
+                      holds any number of skills; it is searched recursively
 
 Options:
   --format <fmt>      text (default) | json | sarif
   --fail-on <sev>     info | low | medium | high (default) | critical | none
   --version           Print version
   --help              Print this help
+
+Examples:
+  agentskill-scanner ./my-skill                      Scan one skill
+  agentskill-scanner ~/.claude/skills                Scan every skill under a directory
+  agentskill-scanner ./skills --fail-on medium       Fail on medium findings and above
+  agentskill-scanner ./skills --format sarif > results.sarif
 
 Exit codes: 0 clean, 1 findings at/above --fail-on, 2 usage or fatal error
 `;
