@@ -2,7 +2,8 @@
 
 Stateless static scanner for AI agent skills, aligned with the
 [OWASP Agentic Skills Top 10](https://owasp.org/www-project-agentic-skills-top-10/).
-No database, no cache. **Status: scaffold only; no scanner logic yet.**
+No database, no cache. **Status: early (0.0.0).** Static rules exist for all ten categories;
+what each one can and cannot detect is in [docs/rules-spec.md](docs/rules-spec.md).
 
 ## Run manually
 
@@ -21,7 +22,8 @@ $ node dist/cli.js test/fixtures/malicious; echo $?                            #
 Options: `--format text|json|sarif`, `--fail-on info|low|medium|high|critical|none`
 (default `high`), `--version`, `--help`. Exit codes: 0 clean, 1 findings at/above
 threshold, 2 usage/fatal error. Programmatic: `import { scan } from '@miqui/agentskill-scanner'`.
-Only rule `AST04-005` (frontmatter name/description) is implemented so far.
+Rules cover AST01–AST10; per-rule status and known false-positive limits are in
+`docs/rules-status-group-{a,b,c}.md`. A clean result means "no static findings", not "safe".
 
 ## Development
 

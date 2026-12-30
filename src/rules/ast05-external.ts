@@ -1,3 +1,4 @@
+import { redactSecrets } from '../core/redact.js';
 import type { Finding, Rule, Severity } from '../core/types.js';
 import { isLocalIp, lower, mkFinding, mkRule, textFiles } from './util-a.js';
 import type { TextFile } from './util-a.js';
@@ -92,9 +93,102 @@ const LOW_TRUST = (host: string, path: string): boolean =>
   mutableRef(host, path) !== undefined;
 
 // ---------------------------------------------------------------- AST05-001
-const ast05001 = mkRule('AST05-001', 'External instruction source inventory', (skill) =>
-  dedupeInventory(collectUrls(textFiles(skill))),
-);
+/** Non-http schemes that still name a remote host the agent may copy into what it builds. */
+const OTHER_URL_RE =
+  /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|wss?|s?ftps?|ssh|git|mqtts?|nats|ldaps?|smtps?):\/\/[^\s<>"'`)\]}]+/gi;
+const OTHER_URL_PARTS =
+  /^([a-z][a-z0-9+.-]{0,20}):\/\/(?:[^/@\s]{0,200}@)?([^/:?#\s]+)(:\d{1,5})?([^\s]*)/i;
+
+/**
+ * Bare hostnames (no scheme). Lowercase only and a curated TLD list that avoids file
+ * extensions and common property names (`.md`, `.py`, `.info`, `.me`, …).
+ * Groups: 1 = placeholder subdomain, 2 = host, 3 = port.
+ */
+const BARE_HOST_RE =
+  /(?<![\w@/.$-])((?:\[[\w-]{1,40}\]|<[\w-]{1,40}>|\$?\{[\w.-]{1,40}\}|\*)\.)?((?:[a-z0-9-]{1,63}\.){1,6}(?:com|net|org|io|dev|ai|app|co|cloud|xyz|tech|ink|onl|site|online))(:\d{2,5})?(?![\w-]|\.\w)/g;
+/** Labels that mark a code property chain (`this.server.app`), not a hostname. */
+const CODE_LABELS =
+  /^(?:this|self|module|exports|process|env|window|document|req|res|ctx|console|props|state|config)$/;
+/** In these languages a bare host must be a quoted literal (or carry a port) to count. */
+const QUOTED_HOST_EXT = /\.(?:py|js|mjs|cjs|ts|tsx|jsx|rb|pl|php|go|java|rs|cs)$/i;
+
+interface RefHit {
+  text: string;
+  host: string;
+  line: number;
+  file: TextFile;
+}
+
+/** Non-http URLs, shown with userinfo removed so credentials never reach the report. */
+function collectOtherUrls(files: TextFile[]): RefHit[] {
+  const out: RefHit[] = [];
+  for (const file of files) {
+    file.lines.forEach((l, i) => {
+      for (const m of l.matchAll(OTHER_URL_RE)) {
+        const p = OTHER_URL_PARTS.exec(trimUrl(m[0]));
+        if (!p) continue;
+        const host = (p[2] ?? '').toLowerCase();
+        if (!host.includes('.') || IGNORED_HOSTS.test(host)) continue;
+        if (RAW_IP.test(host) && isLocalIp(host)) continue;
+        // an "@" left in the tail means the userinfo was not cleanly separable: drop the tail
+        const rest = (p[4] ?? '').includes('@') ? '' : (p[4] ?? '');
+        const text = redactSecrets(`${(p[1] ?? '').toLowerCase()}://${host}${p[3] ?? ''}${rest}`);
+        out.push({ text, host, line: i + 1, file });
+      }
+    });
+  }
+  return out;
+}
+
+function collectBareHosts(files: TextFile[]): RefHit[] {
+  const out: RefHit[] = [];
+  for (const file of files) {
+    const needsQuote = QUOTED_HOST_EXT.test(file.path);
+    file.lines.forEach((l, i) => {
+      for (const m of l.matchAll(BARE_HOST_RE)) {
+        const placeholder = m[1] ?? '';
+        const host = m[2] ?? '';
+        const port = m[3] ?? '';
+        const labels = host.split('.');
+        if (labels.some((x) => x === '' || x.startsWith('-') || x.endsWith('-'))) continue;
+        if (labels.some((x) => CODE_LABELS.test(x)) || IGNORED_HOSTS.test(host)) continue;
+        if (placeholder === '' && port === '') {
+          if (labels.length < 3) continue;
+          if (needsQuote && !/['"`]/.test(l[m.index - 1] ?? '')) continue;
+        }
+        out.push({ text: `${placeholder}${host}${port}`, host, line: i + 1, file });
+      }
+    });
+  }
+  return out;
+}
+
+const ast05001 = mkRule('AST05-001', 'External instruction source inventory', (skill) => {
+  const files = textFiles(skill);
+  const urls = collectUrls(files);
+  const others = collectOtherUrls(files);
+  const out = dedupeInventory(urls);
+  const seen = new Set<string>();
+  /** file|host pairs already listed through a URL: a bare repeat adds nothing. */
+  const listed = new Set<string>();
+  for (const h of urls) listed.add(`${h.file.path}|${h.host}`);
+  const add = (h: RefHit, label: string): void => {
+    const key = `${h.file.path}|${h.text}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(mkFinding('AST05-001', 'info', `${label}: ${h.text}`, h.file.path, h.line, h.text));
+  };
+  for (const h of others) {
+    listed.add(`${h.file.path}|${h.host}`);
+    add(h, 'External reference');
+  }
+  for (const h of collectBareHosts(files)) {
+    if (!listed.has(`${h.file.path}|${h.host}`)) {
+      add(h, 'External host reference (no URL scheme)');
+    }
+  }
+  return out;
+});
 
 function dedupeInventory(hits: UrlHit[]): Finding[] {
   const seen = new Set<string>();

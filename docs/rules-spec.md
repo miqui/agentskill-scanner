@@ -4,14 +4,14 @@ Status: draft v0.1 · Scope: static analysis of a skill directory only (stateles
 
 ## 1. Provenance
 
-| Item                      | Value                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source project            | OWASP Agentic Skills Top 10 (AST10), v1.0 (2026 Edition), OWASP Incubator                                                                                                                                                                                                                                                                                                                                   |
-| Repo                      | https://github.com/OWASP/www-project-agentic-skills-top-10                                                                                                                                                                                                                                                                                                                                                  |
-| Branch / commit consulted | `main` @ `d6f7d7d0de314f52a83a85d1828e06ab096e595c` (Aug 12, 2026, "Replace whitepaper PDF and cover with updated version") — landing page snapshot. Per-file text was fetched from `main` via raw.githubusercontent.com; individual files may have been last touched by earlier commits (e.g. ast05 `e55c190`, ast09 `59d629b`, ast10 `274171d`). **Pin the exact blob SHAs before publishing this spec.** |
-| Per-category sources      | `https://raw.githubusercontent.com/OWASP/www-project-agentic-skills-top-10/main/ast01.md` … `ast10.md` (human-readable: `https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/astNN.md`)                                                                                                                                                                                                    |
-| Also consulted            | `README.md`, `index.md`/`top10.md` summary table, `checklist.md`, `skill-scanner-integration.md`, `universal-skill-format.md`, `examples/`, `proposals/ast-fixture-corpus/` (all read in review pass R1 — see §7 for per-file provenance)                                                                                                                                                                   |
-| License of source         | CC BY-SA 4.0. This spec derives category names/severity from it; derived text should carry attribution and the same license.                                                                                                                                                                                                                                                                                |
+| Item                      | Value                                                                                                                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Source project            | OWASP Agentic Skills Top 10 (AST10), v1 (2026 Edition), OWASP Incubator                                                                                                                                                                                            |
+| Repo                      | https://github.com/OWASP/www-project-agentic-skills-top-10                                                                                                                                                                                                         |
+| Branch / commit consulted | `main` @ `6a1850b` (Dec 30, 2026, merge of PR #123 "Q4 2026 skill campaign and vulnerability evidence"); previously `d6f7d7d0de314f52a83a85d1828e06ab096e595c` (Aug 12, 2026). Per-file blob SHAs are pinned in §7; what changed between the two commits is in §8. |
+| Per-category sources      | `https://raw.githubusercontent.com/OWASP/www-project-agentic-skills-top-10/main/ast01.md` … `ast10.md` (human-readable: `https://github.com/OWASP/www-project-agentic-skills-top-10/blob/main/astNN.md`)                                                           |
+| Also consulted            | `README.md`, `index.md`/`top10.md` summary table, `checklist.md`, `skill-scanner-integration.md`, `universal-skill-format.md`, `examples/`, `proposals/ast-fixture-corpus/` (all read in review pass R1 — see §7 for per-file provenance)                          |
+| License of source         | CC BY-SA 4.0. This spec derives category names/severity from it; derived text should carry attribution and the same license.                                                                                                                                       |
 
 Extraction caveats (honest):
 
@@ -337,7 +337,7 @@ Rating legend: **Full** = the risk is expressible in files and heuristics can re
 
 ## 6. Open items / verification TODO
 
-1. Pin blob SHAs per `astNN.md` and the §7 files, and replace "main @ d6f7d7d" with them.
+1. ~~Pin blob SHAs per `astNN.md` and the §7 files.~~ Done at `6a1850b` (§7).
 2. Still unread in full: `threat-intelligence.md` (ATR→AST crosswalk; says AST07/08/10 out of scope for runtime detection), `solutions.md`, `trust-boundary-model.md`, `examples/ast09-execution-receipts/`, and `vector-ast09-outcome-pairing-integrity.json`.
 3. Several AST page tails (mitigations, OWASP/CWE mappings) were truncated; CWE mappings seen: AST04 CWE-345/502, AST05 CWE-829, AST06 CWE-653, AST07 CWE-1329 — complete the rest.
 4. Choose IOC/brand/popular-package list sources and versioning (bundled data; no network).
@@ -345,7 +345,26 @@ Rating legend: **Full** = the risk is expressible in files and heuristics can re
 
 ## 7. Per-file provenance and review-pass findings (R1)
 
-All fetched from `https://raw.githubusercontent.com/OWASP/www-project-agentic-skills-top-10/main/<path>`; blob SHAs not yet pinned (TODO 1). Repo tree listing also fetched via github.com `tree/main`.
+All fetched from `https://raw.githubusercontent.com/OWASP/www-project-agentic-skills-top-10/main/<path>`. Repo tree listing also fetched via github.com `tree/main`. Blob SHAs below are from the git tree at `6a1850b`; for every file except `ast01.md`, `ast02.md`, `ast07.md` and `index.md` they are unchanged since `d6f7d7d`.
+
+| File                           | Blob SHA at `6a1850b`                      |
+| ------------------------------ | ------------------------------------------ |
+| `README.md`                    | `d9ef6e6b26a9516bc2f36b9027f72d8bdff91f56` |
+| `index.md`                     | `907f0f973b4a3b12ad1d6164a220b4d6b4681177` |
+| `top10.md`                     | `2e681e1f09fa443700ecfbfd56c7752e1dcd6cd6` |
+| `ast01.md`                     | `d7b7167af4865e0d3c8db99d498c275d5490959f` |
+| `ast02.md`                     | `1192e6a59183c9c3c777bdee0dcc055d86c7c47a` |
+| `ast03.md`                     | `a07fbc8d02fdd35f2cf5e5906bccf6a7201cb241` |
+| `ast04.md`                     | `14e70ba047db538cea2641786892425e5d25acb4` |
+| `ast05.md`                     | `a18773a6dae8dfaca52c3d40d09cb19cc281cb54` |
+| `ast06.md`                     | `31a6e887cb67f24fd1e8376fb3624352b2c56541` |
+| `ast07.md`                     | `42b63a60586b06d6f741e9210316c08d2b504351` |
+| `ast08.md`                     | `0800c640d868fa738a83997724d065b6db469116` |
+| `ast09.md`                     | `3ea685cf5040dd2cc2c542afdd2843d39709d1cf` |
+| `ast10.md`                     | `c3f5d8f77c8765b9b8d62e61f0edb9aa7f4a03d2` |
+| `checklist.md`                 | `35b297266689c3f07e8538e71303b3e7f025762f` |
+| `skill-scanner-integration.md` | `80059b09ebe8314db843962428b09b9312c6ca4e` |
+| `universal-skill-format.md`    | `3e78864b5c9a9a0d11ed1b413cf0e6d8484fc8f9` |
 
 | File                                                     | Last upstream touch seen  | Used for                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -394,3 +413,27 @@ All fetched from `https://raw.githubusercontent.com/OWASP/www-project-agentic-sk
 | 10.1, 10.3–10.5   | Not static                                                                                                                                                                                                            |
 
 Taxonomy note: `checklist.md` and the AST pages agree with this spec's category list (AST05 = Untrusted External Instructions). The checklist's B1–B4 "Pipeline Trust Boundary" items and tool table (Semgrep, Bandit, Gitleaks, TruffleHog, Caterpillar, SkillSpector, Snyk, Pipelock) are out of scope here; they are potential comparison targets for benchmarks, not rule sources.
+
+## 8. Upstream sync log
+
+### 2026-12-30 — `d6f7d7d` → `6a1850b` (11 commits)
+
+Compared with the GitHub compare API. **No taxonomy, severity, checklist or Universal Skill Format change.** `checklist.md`, `universal-skill-format.md`, `skill-scanner-integration.md` and `ast03`–`ast06`, `ast08`–`ast10` are byte-identical to the previously consulted state, so the §7 checklist mapping stands. The sidebar version changed from `0.0.0` to `v1`. Changes are new evidence entries only:
+
+| Page       | New evidence                                                                                                                  | Effect on this spec                                                                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ast01.md` | Air Security _TrojanPony_ (Nov 26, 2026); JFrog _LeaderboardCoup_ (Dec 21, 2026); Air Security _SkillRoulette_ (Dec 25, 2026) | Windows delivery chains. AST01-001/006/007/010 extended (below). Bundled signed-updater + side-loaded DLL is only surfaced as AST08-001/002 unanalyzable binaries — **open gap**. Ranking manipulation is registry-side, not static.         |
+| `ast02.md` | Air Security _OpenAI Sesame_ (Oct 14, 2026)                                                                                   | A skill's reference docs named an unregistered domain as a vendor's private DNS; agents copied it into generated apps. AST05-001 inventory widened to bare hosts and non-http schemes. Registration/ownership cannot be checked statelessly. |
+| `ast07.md` | Air Security _The Naughty List_ (Dec 26, 2026)                                                                                | Source repo changed after the listing was scanned. This is the case for AST07-006 (baseline diff), still unimplemented. Its ClickFix `setup.ps1` drove the PowerShell additions.                                                             |
+
+Rule changes made in response (all still linear-time patterns; tests in `test/group-a.test.ts`, fixtures under `test/fixtures/ast01` and `ast05`):
+
+- **AST01-001**: download-and-execute without a pipe — `iex (irm …)`, `IEX (…).DownloadString(…)`, `mshta http…`, `regsvr32 /i:http…` — and a PowerShell download (`irm`/`iwr`/`Invoke-WebRequest`/`Invoke-RestMethod`/`.Download*(`) with an Invoke-Expression on another line within 10 lines.
+- **AST01-006**: `Add-MpPreference -Exclusion*` / `Set-MpPreference -Disable*`; `-EncodedCommand` with a base64 blob; hidden window together with execution-policy bypass (all High); `-ExecutionPolicy Bypass` flag alone or `-WindowStyle Hidden` alone (Medium, because legitimate Windows installers use them).
+- **AST01-007**: Invoke-Expression spelled from quoted fragments joined with `+` (`'i'+'e'+'x'`) — High.
+- **AST01-010**: `schtasks /Create|/Change`, `Register-/New-/Set-ScheduledTask*`, registry `CurrentVersion\Run(Once)` writes, Startup-folder paths — Medium.
+- **AST05-001**: also inventories (Info) non-http URL schemes (`postgresql://`, `mysql://`, `mongodb://`, `redis://`, `amqp://`, `ws(s)://`, `(s)ftp://`, `ssh://`, `git://`, …; userinfo removed from the message and evidence) and bare hostnames when they have a placeholder subdomain (`[service-name].host.tld`), a port, or at least three labels on a curated TLD list.
+
+Technique details beyond the OWASP pages were taken from the five linked vendor posts (secondary reading; the LeaderboardCoup and SkillRoulette pages were only partially retrieved). Not yet addressed: script-spawns-bundled-binary correlation (TrojanPony), hosts assembled from base64 chunks and wallet/recovery-phrase routing prose (Naughty List crew 3), committed `node_modules`, self-overwriting loaders and imperative unknown frontmatter keys (LeaderboardCoup).
+
+Open upstream items to re-check at the next sync (none merged as of `6a1850b`): PR #111 (static pre-install fixture vectors for AST01/02/04 — would supersede the "no static-file fixtures exist" note in §7); PR #102 / issue #101 (Claude Code format is `SKILL.md`, not `skill.json` — the AST10 description above repeats the upstream wording); PR #109 (AST06 escape through an allowed service); issue #83 (a digest in a URL is not a pin — bears on AST05-006); issue #70 (USF integrity-field tightening — bears on AST10-006).

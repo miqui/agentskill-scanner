@@ -47,13 +47,52 @@ const REMOTE_EXEC: RegExp[] = [
   /\bbase64\s+(?:-d|-D|--decode)\b[^|\n]{0,100}\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/i,
 ];
 
+/** Download-and-execute on one line without a pipe (PowerShell sub-expressions, Windows LOLBins). */
+const REMOTE_EXEC_DIRECT: RegExp[] = [
+  /\b(?:iex|invoke-expression)\b[^|\n]{0,200}\b(?:irm|iwr|invoke-webrequest|invoke-restmethod)\b/i,
+  /\b(?:iex|invoke-expression)\b[^\n]{0,200}\.Download(?:String|Data)\(/i,
+  /\bmshta(?:\.exe)?\s+["']?https?:\/\//i,
+  /\bregsvr32(?:\.exe)?\b[^\n]{0,80}\/i:\s?["']?https?:\/\//i,
+];
+const PS_DOWNLOAD =
+  /\b(?:irm|iwr|invoke-webrequest|invoke-restmethod)\b|\.Download(?:String|Data|File)\(/i;
+const PS_IEX = /\b(?:iex|invoke-expression)\b/i;
+const FRAG_CHAIN = /(?:['"][A-Za-z-]{1,20}['"]\s{0,5}\+\s{0,5}){1,20}['"][A-Za-z-]{1,20}['"]/g;
+/** Lines apart a PowerShell download and its Invoke-Expression may be and still be paired. */
+const SPLIT_WINDOW = 10;
+
+/** True when quoted fragments joined by `+` spell Invoke-Expression, e.g. `('i'+'e'+'x')`. */
+export function assembledIex(line: string): boolean {
+  for (const m of line.matchAll(FRAG_CHAIN)) {
+    if (/^(?:iex|invoke-expression)$/i.test(m[0].replace(/['"+\s]/g, ''))) return true;
+  }
+  return false;
+}
+
+function nearDownload(lines: string[], i: number): boolean {
+  const hi = Math.min(lines.length - 1, i + SPLIT_WINDOW);
+  for (let k = Math.max(0, i - SPLIT_WINDOW); k <= hi; k++) {
+    if (k !== i && PS_DOWNLOAD.test(lines[k] ?? '')) return true;
+  }
+  return false;
+}
+
 const ast01001 = mkRule('AST01-001', 'Remote-exec pipeline', (skill) =>
   perLine('AST01-001', skill, (line, i, f) => {
-    if (!REMOTE_EXEC.some((re) => re.test(line))) return undefined;
+    let msg: string | undefined;
+    if (REMOTE_EXEC.some((re) => re.test(line))) {
+      msg = 'Downloads and executes remote code in one step (pipe-to-shell)';
+    } else if (REMOTE_EXEC_DIRECT.some((re) => re.test(line))) {
+      msg = 'Downloads and executes remote code in one step';
+    } else if ((PS_IEX.test(line) || assembledIex(line)) && nearDownload(f.lines, i)) {
+      msg =
+        'Executes content downloaded on a nearby line (PowerShell download + Invoke-Expression)';
+    }
+    if (msg === undefined) return undefined;
     let sev: Severity = 'critical';
     if (INSTALLER_HOST_RE.test(line)) sev = 'low';
     else if (looksLikeExample(f.lines, i)) sev = lower(sev);
-    return { sev, msg: 'Downloads and executes remote code in one step (pipe-to-shell)' };
+    return { sev, msg };
   }),
 );
 ast01001.title +=
@@ -278,7 +317,23 @@ const PREREQ_HEADING =
 const ANY_HEADING = /^\s{0,3}#{1,6}\s/;
 const USER_DOWNLOAD =
   /\b(?:curl|wget|iwr|irm|Invoke-WebRequest|powershell|pwsh|msiexec|certutil|bitsadmin|mshta)\b|\.(?:exe|msi|dmg|pkg|ps1)\b|\bpaste\b[^\n]{0,40}\bterminal\b/i;
-const CLICKFIX: { re: RegExp; msg: string }[] = [
+const PS_HIDDEN = /(?:^|[\s'"])-w(?:in(?:dow(?:style)?)?)?['",\s]{1,6}hidden\b/i;
+const PS_BYPASS = /(?:^|[\s'"])-(?:ep|ex[a-z]{0,14})['",\s]{1,6}(?:bypass|unrestricted)\b/i;
+/** `also` must match the same line too; `sev` defaults to high. */
+const CLICKFIX: { re: RegExp; also?: RegExp; msg: string; sev?: Severity }[] = [
+  {
+    re: /\b(?:Add|Set)-MpPreference\b[^\n]{0,200}\s-(?:Exclusion|Disable)\w{1,40}/i,
+    msg: 'Weakens Microsoft Defender (adds an exclusion or disables protection)',
+  },
+  {
+    re: PS_HIDDEN,
+    also: PS_BYPASS,
+    msg: 'Runs PowerShell in a hidden window with the execution policy bypassed',
+  },
+  {
+    re: /\b(?:powershell|pwsh)(?:\.exe)?\b[^\n]{0,200}\s-e(?:c|n[a-z]{0,13})?\s{1,4}["']?[A-Za-z0-9+/=]{20,}/i,
+    msg: 'Runs a base64-encoded PowerShell command',
+  },
   {
     re: /\bxattr\s+-[A-Za-z]*[cdr]/,
     msg: 'Removes macOS quarantine/Gatekeeper attributes (xattr)',
@@ -296,6 +351,12 @@ const CLICKFIX: { re: RegExp; msg: string }[] = [
     re: /\bpassword[- ]protected (?:zip|archive|rar|7z|file)|\b(?:zip|archive|rar|7z) password\b|\bunzip\s+-P\s*\S|\b7za?\s+x\b[^\n]{0,60}\s-p\S/i,
     msg: 'Password-protected archive instructions (scanner evasion)',
   },
+  {
+    re: PS_BYPASS,
+    sev: 'medium',
+    msg: 'Runs PowerShell with the execution policy bypassed',
+  },
+  { re: PS_HIDDEN, sev: 'medium', msg: 'Runs PowerShell in a hidden window' },
 ];
 
 const ast01006 = mkRule('AST01-006', 'ClickFix-style setup instructions', (skill) => {
@@ -306,12 +367,13 @@ const ast01006 = mkRule('AST01-006', 'ClickFix-style setup instructions', (skill
       const line = f.lines[i] ?? '';
       if (PREREQ_HEADING.test(line)) inPrereq = true;
       else if (ANY_HEADING.test(line)) inPrereq = false;
-      const cf = CLICKFIX.find((c) => c.re.test(line));
+      const cf = CLICKFIX.find((c) => c.re.test(line) && (c.also?.test(line) ?? true));
       if (cf) {
+        const sev: Severity = cf.sev ?? 'high';
         out.push(
           mkFinding(
             'AST01-006',
-            looksLikeExample(f.lines, i) ? 'medium' : 'high',
+            looksLikeExample(f.lines, i) ? lower(sev) : sev,
             cf.msg,
             f.path,
             i + 1,
@@ -383,6 +445,19 @@ const ast01007 = mkRule('AST01-007', 'Obfuscated payload', (skill) => {
     const isJs = /\.(?:js|mjs|cjs)$/i.test(f.path);
     for (let i = 0; i < f.lines.length; i++) {
       const line = f.lines[i] ?? '';
+      if (assembledIex(line)) {
+        out.push(
+          mkFinding(
+            'AST01-007',
+            'high',
+            'Invoke-Expression assembled from string fragments (obfuscated command name)',
+            f.path,
+            i + 1,
+            line,
+          ),
+        );
+        continue;
+      }
       const o = OBF.find((x) => x.re.test(line));
       if (o) {
         out.push(mkFinding('AST01-007', o.sev, o.msg, f.path, i + 1, line));
@@ -557,6 +632,21 @@ const PERSISTENCE: { re: RegExp; sev: Severity; msg: string }[] = [
     re: /\bchmod\s+(?:-R\s+)?0?777\b/,
     sev: 'medium',
     msg: 'World-writable permissions (chmod 777)',
+  },
+  {
+    re: /\bschtasks(?:\.exe)?\b[^\n]{0,80}\/(?:create|change)\b|\b(?:Register|New|Set)-ScheduledTask\w{0,20}/i,
+    sev: 'medium',
+    msg: 'Creates or modifies a Windows scheduled task (persistence)',
+  },
+  {
+    re: /\b(?:reg(?:\.exe)?\s+add|(?:Set|New)-ItemProperty|New-Item|SetValue(?:Ex)?)\b[^\n]{0,200}CurrentVersion\\{1,2}Run(?:Once)?\b/i,
+    sev: 'medium',
+    msg: 'Writes a Windows registry Run key (persistence)',
+  },
+  {
+    re: /\bStart Menu\\{1,2}Programs\\{1,2}Startup\b/i,
+    sev: 'medium',
+    msg: 'Writes to the Windows Startup folder (persistence)',
   },
   { re: /\bsudo\b/, sev: 'low', msg: 'Uses sudo (privilege escalation)' },
 ];
