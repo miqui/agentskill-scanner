@@ -345,6 +345,9 @@ describe('cli', () => {
     const h = await run(['--help']);
     expect(h.code).toBe(0);
     expect(h.out).toContain('Usage: agentskill-scanner');
+    expect(h.out).toContain('Examples:');
+    expect(h.out).toContain('agentskill-scanner ~/.claude/skills');
+    expect(h.out).toContain('searched recursively');
   });
   it('exit 0 on clean, 1 on findings, honors --fail-on', async () => {
     expect((await run([fx('safe')])).code).toBe(0);
